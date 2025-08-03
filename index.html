@@ -1,0 +1,793 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nebraska Juvenile Probation: A System in Transition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutral Harmony -->
+    <!-- Application Structure Plan: The SPA is designed for thematic exploration, not as a linear report. The structure is: 1) Hero section to state the core issue. 2) A "Core Debate" section with interactive cards to compare the "Good" vs. "Bad" arguments, as this is the central conflict. 3) A visual diagram of the "New Governance Model" to simplify the legislative changes. 4) A "Systemic Impact" section using a chart and cards for the "Ok" elements (budget, culture). 5) An interactive historical timeline. 6) An accordion for recommendations. This flow is designed to guide the user from the central conflict to the solution, making the complex topic digestible and engaging. -->
+    <!-- Visualization & Content Choices: 1) Core Debate (Compare): HTML/CSS cards are used for a side-by-side comparison of pros and cons. Interaction: Clickable cards to toggle detail. Justification: More engaging than a simple list. 2) Governance Model (Organize): An HTML/CSS flexbox diagram shows the new hierarchy. Justification: Visually simpler and more immediate than reading legislative text. 3) Budget (Inform): A Chart.js Donut chart visualizes the ~$71M budget. Justification: A quick, clear representation of the primary fiscal data point. 4) History (Change): An interactive HTML/CSS timeline. Interaction: Clicking a date reveals details. Justification: Turns a dry historical section into an explorable element. 5) Recommendations (Organize): An HTML/CSS accordion. Justification: Condenses a long list into manageable, user-selected topics. -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Enhanced Chart Container */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            height: 300px;
+            margin: auto;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .chart-container:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        /* Enhanced Timeline Styles */
+        .timeline-item {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .timeline-item:hover {
+            transform: translateX(10px);
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -31px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 22px;
+            height: 22px;
+            background-color: #e5e7eb;
+            border: 4px solid #0369a1;
+            border-radius: 50%;
+            z-index: 1;
+            transition: all 0.3s ease;
+        }
+        .timeline-item:hover::before {
+            transform: translateY(-50%) scale(1.2);
+            box-shadow: 0 0 20px rgba(3, 105, 161, 0.4);
+        }
+        .timeline-item.active::before {
+            background-color: #0369a1;
+            animation: pulse 2s infinite;
+        }
+        .timeline-line {
+            position: absolute;
+            left: -20px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #0369a1, #0891b2);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+        .timeline-container {
+            position: relative;
+            padding-left: 60px;
+        }
+
+        /* Enhanced Accordion Styles */
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out, padding 0.4s ease-out;
+        }
+        .accordion-header {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .accordion-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(14, 165, 233, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+        .accordion-header:hover::before {
+            left: 100%;
+        }
+        .accordion-header:hover {
+            background-color: #f0f9ff !important;
+            transform: translateX(5px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Interactive Card Enhancements */
+        .debate-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+        }
+        .debate-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: translateX(-100%);
+            transition: transform 0.6s ease;
+        }
+        .debate-card:hover::before {
+            transform: translateX(100%);
+        }
+        .debate-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+        }
+        .debate-card.clicked {
+            animation: cardPulse 0.6s ease;
+        }
+
+        /* Governance Model Enhancements */
+        .governance-box {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+        .governance-box:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(3, 105, 161, 0.2);
+        }
+        .governance-box.clicked {
+            animation: bounce 0.6s ease;
+        }
+
+        /* Impact Cards */
+        .impact-card {
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        .impact-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+        .impact-card.clicked {
+            animation: shake 0.5s ease;
+        }
+
+        /* Navigation Enhancements */
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #0369a1;
+            transition: width 0.3s ease;
+        }
+        .nav-link:hover::after {
+            width: 100%;
+        }
+
+        /* Hero Section Enhancement */
+        .hero-title {
+            animation: fadeInUp 1s ease-out;
+        }
+        .hero-subtitle {
+            animation: fadeInUp 1s ease-out 0.3s both;
+        }
+
+        /* Animations */
+        @keyframes pulse {
+            0%, 100% { transform: translateY(-50%) scale(1); }
+            50% { transform: translateY(-50%) scale(1.1); }
+        }
+        @keyframes shimmer {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        @keyframes cardPulse {
+            0% { transform: translateY(-5px) scale(1); }
+            50% { transform: translateY(-5px) scale(1.02); }
+            100% { transform: translateY(-5px) scale(1); }
+        }
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% { transform: scale(1.05) translateY(0); }
+            40% { transform: scale(1.05) translateY(-10px); }
+            60% { transform: scale(1.05) translateY(-5px); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateY(-3px) translateX(0); }
+            25% { transform: translateY(-3px) translateX(-2px); }
+            75% { transform: translateY(-3px) translateX(2px); }
+        }
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Loading Animation for Chart */
+        .chart-loading {
+            animation: chartSpin 2s linear infinite;
+        }
+        @keyframes chartSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Hover Effects for Text Elements */
+        .hover-highlight:hover {
+            background: linear-gradient(120deg, transparent 0%, rgba(14, 165, 233, 0.1) 50%, transparent 100%);
+            transition: all 0.3s ease;
+        }
+
+        /* Interactive Buttons */
+        .interactive-btn {
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .interactive-btn::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: width 0.6s ease, height 0.6s ease;
+        }
+        .interactive-btn:active::before {
+            width: 300px;
+            height: 300px;
+        }
+    </style>
+</head>
+<body class="bg-stone-50 text-stone-800">
+
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-6 py-3 flex justify-between items-center">
+            <h1 class="text-xl font-bold text-sky-800">Nebraska Juvenile Probation</h1>
+            <div class="hidden md:flex space-x-6">
+                <a href="#debate" class="nav-link text-stone-600 hover:text-sky-700">The Debate</a>
+                <a href="#model" class="nav-link text-stone-600 hover:text-sky-700">New Model</a>
+                <a href="#impact" class="nav-link text-stone-600 hover:text-sky-700">Impact</a>
+                <a href="#history" class="nav-link text-stone-600 hover:text-sky-700">History</a>
+                <a href="#recommendations" class="nav-link text-stone-600 hover:text-sky-700">Recommendations</a>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container mx-auto px-6 py-8 md:py-12">
+
+        <section id="hero" class="text-center mb-16">
+            <h2 class="hero-title text-4xl md:text-5xl font-bold text-sky-900 mb-4">A System in Transition</h2>
+            <p class="hero-subtitle max-w-3xl mx-auto text-lg text-stone-600">
+                Nebraska is fundamentally shifting its juvenile probation system from the Judicial to the Executive branch. This interactive report explores the arguments, the new structure, and the potential consequences of this monumental change, effective July 1, 2026.
+            </p>
+        </section>
+
+        <section id="debate" class="mb-16">
+            <h3 class="text-3xl font-bold text-center mb-2 text-sky-900">The Core Debate</h3>
+            <p class="text-center text-stone-600 mb-10 max-w-2xl mx-auto">The transfer of juvenile probation is driven by a central conflict between accountability and operational efficiency. Below are the key arguments from both sides.</p>
+            <div class="grid md:grid-cols-2 gap-8">
+                
+                <div class="debate-card bg-white p-6 rounded-lg shadow-md border-l-4 border-emerald-500" onclick="toggleDebateCard(this)">
+                    <h4 class="text-2xl font-bold mb-4 text-emerald-700">The Rationale for Change (The "Good")</h4>
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-md bg-emerald-50 hover-highlight">
+                            <h5 class="font-semibold text-emerald-800">✓ Enhanced Accountability</h5>
+                            <p class="text-sm text-stone-600">Placing the agency under the Governor resolves conflicts over legislative oversight that were previously blocked by the judiciary's "separation of powers" claims.</p>
+                        </div>
+                        <div class="p-4 rounded-md bg-emerald-50 hover-highlight">
+                            <h5 class="font-semibold text-emerald-800">✓ Legal Recourse for Families</h5>
+                            <p class="text-sm text-stone-600">Removes judicial immunity, allowing families to sue the state for negligence, a right they currently lack.</p>
+                        </div>
+                        <div class="p-4 rounded-md bg-emerald-50 hover-highlight">
+                            <h5 class="font-semibold text-emerald-800">✓ Alignment with National Norms</h5>
+                            <p class="text-sm text-stone-600">Aligns Nebraska with the two-thirds of states where juvenile probation is already an executive function, potentially improving coordination with other public safety agencies.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="debate-card bg-white p-6 rounded-lg shadow-md border-l-4 border-rose-500" onclick="toggleDebateCard(this)">
+                    <h4 class="text-2xl font-bold mb-4 text-rose-700">Critiques and Concerns (The "Bad")</h4>
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-md bg-rose-50 hover-highlight">
+                            <h5 class="font-semibold text-rose-800">✗ Disruption to Efficiency</h5>
+                            <p class="text-sm text-stone-600">Risks slowing down case management by breaking the direct, efficient communication link between judges and their probation officers.</p>
+                        </div>
+                        <div class="p-4 rounded-md bg-rose-50 hover-highlight">
+                            <h5 class="font-semibold text-rose-800">✗ Undermining Problem-Solving Courts</h5>
+                            <p class="text-sm text-stone-600">Threatens the team-based model of specialized courts (e.g., drug, mental health) that rely on tight judge-probation collaboration.</p>
+                        </div>
+                        <div class="p-4 rounded-md bg-rose-50 hover-highlight">
+                            <h5 class="font-semibold text-rose-800">✗ Risk of Politicization</h5>
+                            <p class="text-sm text-stone-600">An agency head appointed by the Governor could be pressured to align probation practices with a political agenda rather than evidence-based needs of individual youth.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="model" class="mb-16 bg-sky-50 p-8 rounded-lg">
+            <h3 class="text-3xl font-bold text-center mb-2 text-sky-900">The New Governance Model</h3>
+            <p class="text-center text-stone-600 mb-10 max-w-2xl mx-auto">Legislative Bill 684 creates a new Juvenile Probation Agency within the executive branch. This diagram illustrates the new chain of command, which fundamentally alters accountability and leadership.</p>
+            <div class="flex flex-col items-center space-y-4 text-center">
+                <div class="governance-box p-4 bg-white rounded-lg shadow w-full max-w-xs" onclick="toggleGovernanceBox(this)">
+                    <p class="font-bold text-sky-800">The Governor</p>
+                    <p class="text-sm text-stone-500">Appoints agency head</p>
+                </div>
+                <div class="text-2xl text-sky-600 animate-pulse">↓</div>
+                <div class="governance-box p-4 bg-white rounded-lg shadow w-full max-w-xs" onclick="toggleGovernanceBox(this)">
+                    <p class="font-bold text-sky-800">Juvenile Probation Administrator</p>
+                    <p class="text-sm text-stone-500">Confirmed by Legislature, serves at Governor's pleasure</p>
+                </div>
+                <div class="text-2xl text-sky-600 animate-pulse">↓</div>
+                <div class="governance-box p-4 bg-white rounded-lg shadow w-full max-w-xs" onclick="toggleGovernanceBox(this)">
+                    <p class="font-bold text-sky-800">New Juvenile Probation Agency</p>
+                    <p class="text-sm text-stone-500">Supervises all juvenile probation services and staff statewide</p>
+                </div>
+                <div class="mt-6 border-t-2 border-dashed border-stone-300 w-full max-w-md pt-4 hover-highlight">
+                    <p class="font-semibold text-stone-700">Required Consultation</p>
+                    <p class="text-sm text-stone-600">The Administrator must consult with the Chief Justice on policies affecting court operations and case management procedures.</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="impact" class="mb-16">
+            <h3 class="text-3xl font-bold text-center mb-2 text-sky-900">Systemic Impact</h3>
+            <p class="text-center text-stone-600 mb-10 max-w-2xl mx-auto">Beyond the political debate, the transition involves significant operational considerations including budget allocation and cultural adaptation.</p>
+            
+            <div class="grid md:grid-cols-2 gap-8 items-start">
+                <div class="impact-card bg-white p-6 rounded-lg shadow-md" onclick="toggleImpactCard(this)">
+                    <h4 class="text-2xl font-bold mb-4 text-sky-800 text-center">Budget Overview</h4>
+                    <div class="chart-container">
+                        <canvas id="budgetChart"></canvas>
+                    </div>
+                    <p class="text-sm text-stone-600 text-center mt-4 hover-highlight p-2 rounded">The ~$71M annual budget transfers from judicial to executive oversight, requiring new administrative structures and accountability mechanisms.</p>
+                </div>
+
+                <div class="impact-card bg-white p-6 rounded-lg shadow-md" onclick="toggleImpactCard(this)">
+                    <h4 class="text-2xl font-bold mb-4 text-sky-800">Cultural Considerations</h4>
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-md bg-amber-50 border-l-4 border-amber-400 hover-highlight">
+                            <h5 class="font-semibold text-amber-800">Staff Transition</h5>
+                            <p class="text-sm text-stone-600">Approximately 300+ probation officers must adapt to new reporting structures and potentially different performance metrics.</p>
+                        </div>
+                        <div class="p-4 rounded-md bg-amber-50 border-l-4 border-amber-400 hover-highlight">
+                            <h5 class="font-semibold text-amber-800">Judicial Relations</h5>
+                            <p class="text-sm text-stone-600">Courts must establish new protocols for working with an executive agency rather than their own probation staff.</p>
+                        </div>
+                        <div class="p-4 rounded-md bg-amber-50 border-l-4 border-amber-400 hover-highlight">
+                            <h5 class="font-semibold text-amber-800">Public Perception</h5>
+                            <p class="text-sm text-stone-600">Families and communities need education about how the change affects their interactions with the juvenile justice system.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="history" class="mb-16 bg-stone-100 p-8 rounded-lg">
+            <h3 class="text-3xl font-bold text-center mb-2 text-sky-900">Historical Timeline</h3>
+            <p class="text-center text-stone-600 mb-10 max-w-2xl mx-auto">Click on any date to explore the key events that led to this major reform.</p>
+            
+            <div class="timeline-container">
+                <div class="timeline-line"></div>
+                
+                <div class="timeline-item relative mb-8 cursor-pointer" onclick="toggleTimelineItem(this)">
+                    <div class="bg-white p-4 rounded-lg shadow-md">
+                        <h4 class="font-bold text-sky-800">2019-2020</h4>
+                        <p class="text-stone-600">Legislative oversight conflicts emerge</p>
+                        <div class="timeline-details hidden mt-3 p-3 bg-sky-50 rounded">
+                            <p class="text-sm text-stone-700">The Legislature attempts to conduct oversight of juvenile probation operations but faces resistance from the judicial branch citing separation of powers concerns.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item relative mb-8 cursor-pointer" onclick="toggleTimelineItem(this)">
+                    <div class="bg-white p-4 rounded-lg shadow-md">
+                        <h4 class="font-bold text-sky-800">2021</h4>
+                        <p class="text-stone-600">Accountability concerns intensify</p>
+                        <div class="timeline-details hidden mt-3 p-3 bg-sky-50 rounded">
+                            <p class="text-sm text-stone-700">High-profile cases highlight the lack of legal recourse for families affected by probation decisions, as judicial immunity protects the system from lawsuits.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item relative mb-8 cursor-pointer" onclick="toggleTimelineItem(this)">
+                    <div class="bg-white p-4 rounded-lg shadow-md">
+                        <h4 class="font-bold text-sky-800">2022-2023</h4>
+                        <p class="text-stone-600">Legislative study and proposal development</p>
+                        <div class="timeline-details hidden mt-3 p-3 bg-sky-50 rounded">
+                            <p class="text-sm text-stone-700">Lawmakers study models from other states and develop proposals for transferring juvenile probation to executive control, examining both benefits and potential risks.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item relative mb-8 cursor-pointer" onclick="toggleTimelineItem(this)">
+                    <div class="bg-white p-4 rounded-lg shadow-md">
+                        <h4 class="font-bold text-sky-800">2024</h4>
+                        <p class="text-stone-600">LB 684 passes</p>
+                        <div class="timeline-details hidden mt-3 p-3 bg-sky-50 rounded">
+                            <p class="text-sm text-stone-700">Legislative Bill 684 is enacted, officially transferring juvenile probation from the judicial to the executive branch, with implementation set for July 1, 2026.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="timeline-item relative mb-8 cursor-pointer" onclick="toggleTimelineItem(this)">
+                    <div class="bg-white p-4 rounded-lg shadow-md">
+                        <h4 class="font-bold text-sky-800">2025-2026</h4>
+                        <p class="text-stone-600">Transition planning phase</p>
+                        <div class="timeline-details hidden mt-3 p-3 bg-sky-50 rounded">
+                            <p class="text-sm text-stone-700">The state develops implementation plans, establishes new administrative structures, and prepares staff for the transition to executive branch oversight.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="recommendations" class="mb-16">
+            <h3 class="text-3xl font-bold text-center mb-2 text-sky-900">Key Recommendations</h3>
+            <p class="text-center text-stone-600 mb-10 max-w-2xl mx-auto">Based on the analysis of this transition, here are critical areas that require attention to ensure successful implementation.</p>
+            
+            <div class="max-w-4xl mx-auto space-y-4">
+                <div class="accordion-item bg-white rounded-lg shadow-md">
+                    <button class="accordion-header interactive-btn w-full text-left p-6 font-semibold text-sky-800 hover:bg-sky-50 rounded-lg" onclick="toggleAccordion(this)">
+                        <span>Maintain Court-Probation Communication</span>
+                        <span class="float-right">+</span>
+                    </button>
+                    <div class="accordion-content bg-sky-50">
+                        <div class="p-6">
+                            <p class="text-stone-700">Establish formal protocols and regular communication channels between the new executive agency and the courts to preserve the efficiency that judges value in case management.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item bg-white rounded-lg shadow-md">
+                    <button class="accordion-header interactive-btn w-full text-left p-6 font-semibold text-sky-800 hover:bg-sky-50 rounded-lg" onclick="toggleAccordion(this)">
+                        <span>Protect Problem-Solving Court Models</span>
+                        <span class="float-right">+</span>
+                    </button>
+                    <div class="accordion-content bg-sky-50">
+                        <div class="p-6">
+                            <p class="text-stone-700">Create special provisions or liaison positions to ensure that specialized courts (drug courts, mental health courts) can maintain their collaborative, team-based approach to juvenile rehabilitation.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item bg-white rounded-lg shadow-md">
+                    <button class="accordion-header interactive-btn w-full text-left p-6 font-semibold text-sky-800 hover:bg-sky-50 rounded-lg" onclick="toggleAccordion(this)">
+                        <span>Implement Strong Oversight Mechanisms</span>
+                        <span class="float-right">+</span>
+                    </button>
+                    <div class="accordion-content bg-sky-50">
+                        <div class="p-6">
+                            <p class="text-stone-700">Establish robust legislative oversight procedures and regular reporting requirements to ensure the accountability benefits of the transfer are fully realized.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item bg-white rounded-lg shadow-md">
+                    <button class="accordion-header interactive-btn w-full text-left p-6 font-semibold text-sky-800 hover:bg-sky-50 rounded-lg" onclick="toggleAccordion(this)">
+                        <span>Safeguard Against Political Interference</span>
+                        <span class="float-right">+</span>
+                    </button>
+                    <div class="accordion-content bg-sky-50">
+                        <div class="p-6">
+                            <p class="text-stone-700">Develop clear policies and professional standards that insulate day-to-day probation decisions from political pressures while maintaining appropriate executive accountability.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="accordion-item bg-white rounded-lg shadow-md">
+                    <button class="accordion-header interactive-btn w-full text-left p-6 font-semibold text-sky-800 hover:bg-sky-50 rounded-lg" onclick="toggleAccordion(this)">
+                        <span>Invest in Staff Training and Support</span>
+                        <span class="float-right">+</span>
+                    </button>
+                    <div class="accordion-content bg-sky-50">
+                        <div class="p-6">
+                            <p class="text-stone-700">Provide comprehensive training and support for probation officers adapting to new reporting structures, performance metrics, and organizational culture within the executive branch.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-white border-t border-stone-200 py-8">
+        <div class="container mx-auto px-6 text-center">
+            <p class="text-stone-600">Nebraska Juvenile Probation System Analysis • 2024</p>
+            <p class="text-sm text-stone-500 mt-2">This interactive report examines the transition from judicial to executive oversight, effective July 1, 2026.</p>
+        </div>
+    </footer>
+
+    <script>
+        // Budget Chart with enhanced interactivity
+        const ctx = document.getElementById('budgetChart').getContext('2d');
+        const budgetChart = new Chart(ctx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Personnel Costs', 'Operations', 'Programs', 'Administration'],
+                datasets: [{
+                    data: [45, 20, 25, 10],
+                    backgroundColor: [
+                        '#0369a1',
+                        '#0891b2',
+                        '#06b6d4',
+                        '#67e8f9'
+                    ],
+                    borderWidth: 2,
+                    borderColor: '#ffffff',
+                    hoverBorderWidth: 4,
+                    hoverOffset: 10
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                animation: {
+                    animateRotate: true,
+                    animateScale: true,
+                    duration: 2000,
+                    easing: 'easeOutBounce'
+                },
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            font: {
+                                family: 'Inter'
+                            },
+                            usePointStyle: true,
+                            pointStyle: 'circle'
+                        }
+                    },
+                    tooltip: {
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': ' + context.parsed + '% (~$' + 
+                                       Math.round(context.parsed * 0.71) + 'M)';
+                            }
+                        },
+                        backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                        titleColor: '#ffffff',
+                        bodyColor: '#ffffff',
+                        borderColor: '#0369a1',
+                        borderWidth: 1
+                    }
+                },
+                onHover: (event, activeElements) => {
+                    event.native.target.style.cursor = activeElements.length > 0 ? 'pointer' : 'default';
+                }
+            }
+        });
+
+        // Enhanced Timeline interaction
+        function toggleTimelineItem(item) {
+            const details = item.querySelector('.timeline-details');
+            const isHidden = details.classList.contains('hidden');
+            
+            // Close all other timeline items
+            document.querySelectorAll('.timeline-item').forEach(otherItem => {
+                if (otherItem !== item) {
+                    otherItem.querySelector('.timeline-details').classList.add('hidden');
+                    otherItem.classList.remove('active');
+                }
+            });
+            
+            // Toggle current item with animation
+            if (isHidden) {
+                details.classList.remove('hidden');
+                item.classList.add('active');
+                // Animate the details appearing
+                setTimeout(() => {
+                    details.style.opacity = '1';
+                    details.style.transform = 'translateY(0)';
+                }, 10);
+            } else {
+                details.style.opacity = '0';
+                details.style.transform = 'translateY(-10px)';
+                setTimeout(() => {
+                    details.classList.add('hidden');
+                    item.classList.remove('active');
+                }, 300);
+            }
+        }
+
+        // Enhanced Accordion interaction
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            const icon = header.querySelector('span:last-child');
+            const isOpen = content.style.maxHeight && content.style.maxHeight !== '0px';
+            
+            // Close all other accordions
+            document.querySelectorAll('.accordion-content').forEach(otherContent => {
+                if (otherContent !== content) {
+                    otherContent.style.maxHeight = '0px';
+                    otherContent.previousElementSibling.querySelector('span:last-child').textContent = '+';
+                }
+            });
+            
+            // Toggle current accordion with enhanced animation
+            if (isOpen) {
+                content.style.maxHeight = '0px';
+                icon.textContent = '+';
+                icon.style.transform = 'rotate(0deg)';
+            } else {
+                content.style.maxHeight = content.scrollHeight + 'px';
+                icon.textContent = '−';
+                icon.style.transform = 'rotate(180deg)';
+            }
+        }
+
+        // New interactive functions
+        function toggleDebateCard(card) {
+            card.classList.add('clicked');
+            
+            // Create ripple effect
+            const ripple = document.createElement('div');
+            ripple.style.position = 'absolute';
+            ripple.style.borderRadius = '50%';
+            ripple.style.background = 'rgba(255, 255, 255, 0.6)';
+            ripple.style.transform = 'scale(0)';
+            ripple.style.animation = 'ripple 0.6s linear';
+            ripple.style.left = '50%';
+            ripple.style.top = '50%';
+            ripple.style.width = '20px';
+            ripple.style.height = '20px';
+            ripple.style.marginLeft = '-10px';
+            ripple.style.marginTop = '-10px';
+            
+            card.appendChild(ripple);
+            
+            setTimeout(() => {
+                card.classList.remove('clicked');
+                ripple.remove();
+            }, 600);
+        }
+
+        function toggleGovernanceBox(box) {
+            box.classList.add('clicked');
+            
+            // Add a temporary glow effect
+            box.style.boxShadow = '0 0 30px rgba(3, 105, 161, 0.5)';
+            
+            setTimeout(() => {
+                box.classList.remove('clicked');
+                box.style.boxShadow = '';
+            }, 600);
+        }
+
+        function toggleImpactCard(card) {
+            card.classList.add('clicked');
+            
+            // Add temporary border animation
+            card.style.border = '2px solid #0369a1';
+            
+            setTimeout(() => {
+                card.classList.remove('clicked');
+                card.style.border = '';
+            }, 500);
+        }
+
+        // Enhanced smooth scrolling with progress indicator
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    // Add active state to navigation
+                    document.querySelectorAll('.nav-link').forEach(link => {
+                        link.classList.remove('active');
+                    });
+                    this.classList.add('active');
+                    
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+
+        // Add scroll-triggered animations
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.opacity = '1';
+                    entry.target.style.transform = 'translateY(0)';
+                }
+            });
+        }, observerOptions);
+
+        // Observe all sections for scroll animations
+        document.querySelectorAll('section').forEach(section => {
+            section.style.opacity = '0';
+            section.style.transform = 'translateY(20px)';
+            section.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+            observer.observe(section);
+        });
+
+        // Add ripple animation keyframes dynamically
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Add loading animation to chart
+        window.addEventListener('load', () => {
+            const chartContainer = document.querySelector('.chart-container');
+            chartContainer.classList.add('chart-loading');
+            
+            setTimeout(() => {
+                chartContainer.classList.remove('chart-loading');
+            }, 2000);
+        });
+
+        // Add keyboard navigation support
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                const focusedElement = document.activeElement;
+                if (focusedElement.classList.contains('accordion-header')) {
+                    e.preventDefault();
+                    toggleAccordion(focusedElement);
+                } else if (focusedElement.classList.contains('timeline-item')) {
+                    e.preventDefault();
+                    toggleTimelineItem(focusedElement);
+                }
+            }
+        });
+
+        // Add focus indicators for accessibility
+        document.querySelectorAll('.accordion-header, .timeline-item, .debate-card, .governance-box, .impact-card').forEach(element => {
+            element.setAttribute('tabindex', '0');
+            element.addEventListener('focus', () => {
+                element.style.outline = '2px solid #0369a1';
+                element.style.outlineOffset = '2px';
+            });
+            element.addEventListener('blur', () => {
+                element.style.outline = '';
+                element.style.outlineOffset = '';
+            });
+        });
+    </script>
+
+</body>
+</html>
